@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gensyn — Random 10 / 100 Quiz (Easy) One-at-a-Time</title>
+<style>
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; max-width:960px; margin:24px auto; color:#0b1220; padding:0 16px; }
+  h1 { font-size:1.4rem; margin-bottom:8px; }
+  h2 { font-size:1.2rem; margin-bottom:6px; }
+  .question-box { border:1px solid #e6eef6; padding:16px; border-radius:10px; background:#fff; box-shadow:0 1px 2px rgba(2,6,23,0.04); margin-bottom:16px; }
+  .options label { display:block; margin:8px 0; padding:8px; border-radius:8px; cursor:pointer; }
+  .controls { margin-top:12px; }
+  button { background:#0f172a; color:white; border:0; padding:10px 14px; border-radius:8px; cursor:pointer; }
+</style>
+</head>
+<body>
+  <h1>Gensyn — Quiz (10 out of 100, Easy)</h1>
+  <div id="question-box"></div>
+  <div class="controls">
+    <button id="next-btn">Next</button>
+  </div>
+
+<script>
+// Pool of 100 questions
+const POOL = [
+  {"question":"What does Gensyn describe itself as?","options":["The network for machine intelligence","A social media network","An online store","A music streaming service"],"answer_index":0},
+  {"question":"Which page contains Gensyn's research listings?","options":["/research","/contact","/about","/help"],"answer_index":0},
+  {"question":"Which core challenge does the protocol address?","options":["Consistent Execution","Making videos","Selling ads","Video editing"],"answer_index":0},
+  {"question":"What is 'CodeAssist' according to the site?","options":["An assistant that learns as you code","A food delivery app","A photo editor","A calendar tool"],"answer_index":0},
+  {"question":"Which category includes the project 'SAPO'?","options":["Execution","Travel","Finance","Shopping"],"answer_index":0},
+  {"question":"What is 'RL Swarm' described as?","options":["A peer-to-peer system for collaborative reinforcement learning","A social network","An email client","A payment app"],"answer_index":0},
+  {"question":"Which system is focused on verification over untrusted nodes?","options":["Verde","A music app","A weather widget","A calendar"],"answer_index":0},
+  {"question":"Which library enables bitwise reproducibility for Verde?","options":["RepOps","PhotoLib","SoundKit","MapsAPI"],"answer_index":0},
+  {"question":"Which project aims to replace global synchronization in distributed training?","options":["NoLoCo","An image cropper","A chat app","A text editor"],"answer_index":0},
+  {"question":"What is 'SkipPipe' primarily described as?","options":["A pipeline parallel training method","A social feed","A database","A spreadsheet"],"answer_index":0},
+  {"question":"SkipPipe claims to reduce training iteration time by about what?","options":["55%","5%","1%","0%"],"answer_index":0},
+  {"question":"What fault tolerance is mentioned for SkipPipe?","options":["50% node failure tolerance","0% tolerance","10% tolerance","100% tolerance"],"answer_index":0},
+  {"question":"Which project provides a fault tolerant method for pipeline parallel training?","options":["CheckFree","A photo filter","A music player","A messaging service"],"answer_index":0},
+  {"question":"Which research item focuses on mixture-of-experts and heterogeneity?","options":["Diverse Expert Ensembles","A shopping list","A drawing app","A clock"],"answer_index":0},
+  {"question":"What is the Gensyn 'Testnet' described as?","options":["A custom rollup dedicated to machine learning","A movie streaming site","An online store","A fitness tracker"],"answer_index":0},
+  {"question":"Which of these is listed under 'Communication' projects?","options":["CheckFree","A recipe site","A music blog","A travel guide"],"answer_index":0},
+  {"question":"What term describes the overall protocol concept introduced in 2022?","options":["Compute protocol","Weather protocol","Banking protocol","Gaming protocol"],"answer_index":0},
+  {"question":"Which is NOT one of the core components the site lists?","options":["Real-time Video Streaming","Efficient Communication","Decentralised Coordination","Consistent Execution"],"answer_index":0},
+  {"question":"On the research page, 'Judge' is described as which type of layer?","options":["A decentralised execution/arbitration layer","A photo editor layer","A music mixing layer","A styling layer"],"answer_index":0},
+  {"question":"Which project is explicitly 'peer-to-peer'?","options":["RL Swarm","A blog","A corporate site","A single-user app"],"answer_index":0},
+  {"question":"What year did Gensyn say they introduced the compute protocol concept?","options":["2022","2010","2015","2000"],"answer_index":0},
+  {"question":"Which project claims to share rollouts across a swarm for efficiency?","options":["SAPO","A weather plugin","An e-commerce widget","An accounting tool"],"answer_index":0},
+  {"question":"Which resource is linked for deeper technical detail?","options":["arXiv papers","Funny memes","Celebrity gossip","Sports scores"],"answer_index":0},
+  {"question":"What is a primary goal for the protocol per the site?","options":["Connect devices into an open network for machine intelligence","Run a shopping mall","Host music streams","Provide movie reviews"],"answer_index":0},
+  {"question":"Which page offers a 'Litepaper' link?","options":["Docs or footer","An unrelated blog","A shopping page","A game page"],"answer_index":0},
+  {"question":"The 'RepOps' library is associated with what function?","options":["Bitwise reproducibility","Making videos","Social feeds","Audio editing"],"answer_index":0},
+  {"question":"Which project area is 'Execution' associated with?","options":["CodeAssist, SAPO, Judge, RL Swarm","Music tools only","Photo tools only","Payment gateways"],"answer_index"]=0},
+  {"question":"Which is described as an arbitration or judging system?","options":["Judge","A gallery","A map","A clock"],"answer_index"]=0},
+  {"question":"What does the site say about network accessibility?","options":["Accessible to humans and machines alike","Accessible to only a few people","Accessible only during business hours","Accessible only to companies"],"answer_index"]=0},
+  {"question":"Which project aims at training in low-bandwidth heterogeneous networks?","options":["NoLoCo","A calendar app","A photo editor","A simple counter"],"answer_index"]=0},
+  {"question":"Which page links to GitHub and a dashboard?","options":["Research page","A private diary","A closed page","A local file"],"answer_index"]=0},
+  {"question":"Which of these is NOT listed as a project on the research page?","options":["Photosynth","CodeAssist","SAPO","SkipPipe"],"answer_index"]=0},
+  {"question":"Which project area deals with 'Trustless Verification'?","options":["Verification projects like Verde","A music player","A blog aggregator","A social feed"],"answer_index"]=0},
+  {"question":"Which item is mentioned in the site's mission paragraph?","options":["Machine intelligence will need protocols to coordinate and grow","Selling clothing","Movie reviews","Food delivery"],"answer_index"]=0},
+  {"question":"Which platform is used for some mirror posts?","options":["mirror.xyz","Pinterest","Vimeo","SoundCloud"],"answer_index"]=0},
+  {"question":"Which project has a 'RUN DEMO' link shown on the site?","options":["Verde","An unrelated store","A travel blog","A music playlist"],"answer_index"]=0},
+  {"question":"Where are 'Join SWARM' links pointed to?","options":["GitHub","An unrelated forum","A photo site","A personal blog"],"answer_index"]=0},
+  {"question":"Which is an explicit design goal on the research page?","options":["Efficient Communication","Selling ad slots","Online gaming","Photo editing"],"answer_index"]=0},
+  {"question":"Which research project mentions pipeline parallel training improvements?","options":["CheckFree","A weather plugin","A music plugin","A calendar"],"answer_index"]=0},
+  {"question":"What is a prominent landing feature on the home page news?","options":["Introducing CodeAssist on the Testnet","A movie review","A sports update","A cooking recipe"],"answer_index"]=0},
+  {"question":"Which social link appears in the footer?","options":["Discord","MySpace","Orkut","Bebo"],"answer_index"]=0},
+  {"question":"Which page shows 'DASHBOARD' as a link?","options":["Research page","An offline page","A private note","A hidden directory"],"answer_index"]=0},
+  {"question":"Which research project mentions a 'gossip method' optimization?","options":["NoLoCo","A photo cropper","A basic calculator","A local app"],"answer_index"]=0},
+  {"question":"Which component is described as 'Decentralised Coordination'?","options":["Testnet and coordination systems","A text editor","A photo filter","A single-user tool"],"answer_index"]=0},
+  {"question":"Which library is specifically named in research?","options":["RepOps","A random library","A decorative toolkit","A UI kit"],"answer_index"]=0},
+  {"question":"Which item is listed under 'Verification' on the research page?","options":["Verde","A weather app","A music player","A calendar"],"answer_index"]=0},
+  {"question":"What does the site suggest about machine intelligence growth?","options":["It needs open protocols to coordinate and grow","It should be closed off","It should be ignored","It is irrelevant"],"answer_index"]=0},
+  {"question":"Which project enables collective learning with less compute per node?","options":["SAPO","A text editor","A drawing tool","A simple calculator"],"answer_index"]=0},
+  {"question":"Which research item mentions asynchronous RL post-training?","options":["SAPO","A photo tool","A finance app","A gallery"],"answer_index"]=0},
+  {"question":"Where are press/media assets linked from the site?","options":["Media Pack","A private email only","No media available","Only paywalled articles"],"answer_index"]=0},
+  {"question":"Which distributed training method avoids global synchronization?","options":["NoLoCo","A desktop widget","A music widget","A chat plugin"],"answer_index"]=0},
+  {"question":"Which of the following appears in the site footer links?","options":["Docs, Litepaper, Media Pack","Only a phone number","Only a fax","Only a map"],"answer_index"]=0},
+  {"question":"Which research item lists GitHub links next to it?","options":["Many items like CodeAssist and RL Swarm","No items","Only the careers page","Only the media pack"],"answer_index"]=0},
+  {"question":"Which project is associated with arbitration functionality?","options":["Judge","A photo filter","A simple counter","A map tool"],"answer_index"]=0},
+  {"question":"Which named backend is used for RL Swarm news?","options":["GenRL","A random name","A music backend","A video backend"],"answer_index"]=0},
+  {"question":"Which blog post title appears on the home page news list?","options":["Introducing BlockAssist","A cooking post","A movie review","A fashion article"],"answer_index"]=0},
+  {"question":"What stance does Gensyn take on protocols?","options":["They should be open and permissionless","They should be closed and secret","They should be paid-only","They should be region-locked"],"answer_index"]=0},
+  {"question":"Which area handles identifying participants and attribution?","options":["Decentralised Coordination","A local app","A photo filter","A media player"],"answer_index"]=0},
+  {"question":"What type of external resources does the research page link to?","options":["arXiv papers and GitHub reports","Random blogs","Celebrity pages","Shopping sites"],"answer_index"]=0},
+  {"question":"Which project claims improved training speed with little convergence loss?","options":["CheckFree","A weather app","A calendar tool","A note taking app"],"answer_index"]=0},
+  {"question":"Which item is recommended for 'Read More' deeper content?","options":["blog.gensyn.ai and arXiv papers","Random forums","Social comments","Video channels"],"answer_index"]=0},
+  {"question":"Which term describes the project that coordinates RL workloads fairly?","options":["Judge","A photo app","A music app","A small utility"],"answer_index"]=0},
+  {"question":"Which page lists job openings like Research Intern?","options":["Home page","A private area","A hidden page","A non-public page"],"answer_index"]=0},
+  {"question":"Which platform is used for contracts and code resources?","options":["GitHub","A social photo site","A streaming platform","A gaming portal"],"answer_index"]=0},
+  {"question":"What resulted from expansion of their vision in 2023?","options":["Sharing progress publicly with solutions to core challenges","Closing research","Selling consumer goods","Shutting down services"],"answer_index"]=0},
+  {"question":"Which clickable resource is on the research page?","options":["Docs and Litepaper","Only paywalled documents","Only private files","Only images"],"answer_index"]=0},
+  {"question":"What is a primary theme on Gensyn's pages?","options":["Open, permissionless machine learning network","Photo sharing","Streaming music","Recipe sharing"],"answer_index"]=0},
+  {"question":"Which project is tied to pipeline parallel training fault tolerance?","options":["SkipPipe","A chat widget","A simple counter","A clock"],"answer_index"]=0},
+  {"question":"Which best describes CheckFree?","options":["A fault-tolerant pipeline parallel training method","A social plugin","A music plugin","A photo filter"],"answer_index"]=0},
+  {"question":"Which page contains a 'latest releases' heading?","options":["Research page","An unrelated blog","A private note","A hidden page"],"answer_index"]=0},
+  {"question":"Which resource is recommended for research reading?","options":["ArXiv papers and GitHub reports","Movie sites","Sports blogs","Cooking blogs"],"answer_index"]=0},
+  {"question":"Which feature is part of Gensyn's vision for ML networks?","options":["No gatekeepers or artificial boundaries","Closed membership only","Paid access only","Regional restrictions"],"answer_index"]=0},
+  {"question":"What does 'Efficient Communication' aim to do?","options":["Share workloads between devices","Play music","Host movies","Stream TV"],"answer_index"]=0},
+  {"question":"Which project mentions heterogeneity improving ensemble performance?","options":["Diverse Expert Ensembles","An image resizer","A calculator","A timer"],"answer_index"]=0},
+  {"question":"Which external link appears in the header/footer?","options":["Docs and Litepaper","A private ticketing system","An unrelated site","A random profile"],"answer_index"]=0},
+  {"question":"Which project helps with RL assistance when coding?","options":["CodeAssist","A photo filter","A game","A timer"],"answer_index"]=0},
+  {"question":"Which research item lists arXiv paper links next to it?","options":["Many items like CheckFree and NoLoCo","None","Only the careers page","Only the media pack"],"answer_index"]=0},
+  {"question":"Which statement matches Gensyn's approach to machine intelligence growth?","options":["Use open protocols to coordinate and grow","Restrict access","Keep everything private","Stop research"],"answer_index"]=0},
+  {"question":"Which social/community link is NOT shown?","options":["MySpace","Discord","Twitter/X","LinkedIn"],"answer_index"]=0},
+  {"question":"Which section would you visit to see 'Join Testnet'?","options":["Research page","A private account","A hidden folder","A closed group"],"answer_index"]=0},
+  {"question":"Which claim about devices appears on the site?","options":["Connect every device into an open network for machine intelligence","Allow only phones","Allow only laptops","Allow only servers"],"answer_index"]=0},
+  {"question":"Which research item enables training with less compute per node?","options":["SAPO","A simple app","A tiny plugin","A basic tool"],"answer_index"]=0},
+  {"question":"Which phrase reflects the nature of Gensyn's protocols?","options":["Open and permissionless","Closed and secret","Paid-only","Restricted"],"answer_index"]=0}
+];
+
+// Choose 10 random questions for session
+const selected = POOL
+  .sort(() => Math.random() - 0.5)
+  .slice(0, 10)
+  .map(q => ({
+    question: q.question,
+    options: q.options.map((o,i) => ({ text:o, correct: i === q.answer_index }))
+  }));
+
+let current = 0;
+let score = 0;
+
+const qBox = document.getElementById("question-box");
+const nextBtn = document.getElementById("next-btn");
+
+function displayQuestion() {
+  const q = selected[current];
+  let html = `<h2>Question ${current+1} of 10</h2>`;
+  html += `<p><strong>${q.question}</strong></p>`;
+  const shuffled = q.options.sort(() => Math.random() - 0.5);
+  shuffled.forEach((opt,i) => {
+    html += `
+      <label>
+        <input type="radio" name="answer" value="${opt.correct}">
+        ${opt.text}
+      </label><br>
+    `;
+  });
+  qBox.innerHTML = html;
+}
+
+nextBtn.addEventListener("click", () => {
+  const chosen = document.querySelector(`input[name="answer"]:checked`);
+  if (!chosen) {
+    alert("Please select an answer before moving on.");
+    return;
+  }
+  if (chosen.value === "true") score++;
+  current++;
+  if (current >= 10) {
+    qBox.innerHTML = `<h2>Quiz Complete!</h2><p>Your Score: <strong>${score} / 10</strong></p>`;
+    nextBtn.style.display = "none";
+  } else {
+    displayQuestion();
+  }
+});
+
+displayQuestion();
+
+</script>
+</body>
+</html>
